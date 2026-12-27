@@ -46,4 +46,4 @@ The data is cross-sectional, so the results show associations, not causes. Count
 
 ## Author
 
-Arham Kajani, BSc (Hons) Applied Mathematics and Finance Analytics, PolyU
+Arham Kajani
