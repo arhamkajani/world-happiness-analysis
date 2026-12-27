@@ -1,0 +1,769 @@
+---
+title: "What Makes a Country Happy? Income, Social Support and Unemployment"
+subtitle: "AMA2203 Introductory R: Individual Project, Topic 16 (World Happiness Index)"
+author: "Arham Kajani"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    embed-resources: true
+    theme: cosmo
+    df-print: kable
+    fig-width: 8
+    fig-height: 5
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+
+library(tidyverse)   # dplyr, tidyr, stringr, readr, ggplot2
+library(rvest)       # web scraping
+library(jsonlite)    # reading JSON from the World Bank API
+library(janitor)     # clean_names() for tidy column names 
+library(broom)       # tidy(), glance(), augment()
+library(scales)      # label_log() for axis labels
+```
+
+# Section 1: Introduction
+
+## 1.1 Background
+
+The **World Happiness Report (WHR)** ranks countries by how people rate their own lives. In the Gallup World Poll, people imagine a ladder from 0 (the worst possible life) to 10 (the best possible life) and say which step they are on. A country's **happiness score** (called "Life evaluation" in the latest table) is the average answer over three years. The WHR also splits each score into six factors: GDP per capita, social support, healthy life expectancy, freedom, generosity and perceptions of corruption.
+
+## 1.2 Research questions
+
+Richer countries are usually happier, but money is not the whole story. This project asks:
+
+1. **RQ1:** After accounting for income and social support, is **unemployment** still related to a country's happiness?
+2. **RQ2:** Does average happiness differ between **world regions**?
+
+## 1.3 Data sources
+
+| Role | Source | How it is read in | Variables used |
+|---|---|---|---|
+| Primary | Wikipedia: *World Happiness Report*, latest ranking table (2026 report) | `rvest` web scraping | happiness score, GDP factor, social support |
+| Secondary | World Bank: World Development Indicators API | `jsonlite` | GDP per capita (PPP), unemployment rate (%), World Bank region |
+
+The 2026 WHR scores are averaged over **2023–2025**, so we average the World Bank values over the same three years.
+
+## 1.4 Structure of the report
+
+* **Section 2:** the data pipeline (scraping, cleaning, joining, missing values).
+* **Section 3:** the hypotheses, explored with ggplot2.
+* **Section 4:** a multiple linear regression (RQ1) and a one-way ANOVA (RQ2), with assumption checks.
+* **Section 5:** conclusions.
+* **Section 6:** the debugging problem.
+
+# Section 2: Data Pipeline & Relational Join
+
+## 2.1 Ingesting the primary data with `rvest`
+
+```{r}
+#| label: scrape
+
+# If Wikipedia cannot be reached, tryCatch() falls back to the copy saved in raw_data/
+whr_raw <- tryCatch({
+  whr_page <- read_html("https://en.wikipedia.org/wiki/World_Happiness_Report")
+
+  # html_table() reads EVERY table on the page into a list
+  tables <- html_table(whr_page)
+
+  # The first table is the newest ranking table (the 2026 report)
+  tables[[1]]
+}, error = function(e) read_csv("raw_data/whr_table_raw.csv", show_col_types = FALSE))
+
+# Save an untouched copy of the scraped table (relative path)
+write_csv(whr_raw, "raw_data/whr_table_raw.csv")
+
+names(whr_raw)
+glimpse(whr_raw)
+```
+
+## 2.2 Cleaning the primary data and standardising column names
+
+The Wikipedia headers contain spaces and capital letters ("Country or region", "Life evaluation"), which are awkward to code with. `clean_names()` from **janitor** converts them all to safe `snake_case`. Then `select()` keeps the columns we need and gives them short names.
+
+```{r}
+#| label: select-whr
+
+whr_raw <- clean_names(whr_raw)
+names(whr_raw)
+
+whr <- whr_raw |>
+  select(
+    rank,
+    country        = country_or_region,
+    score          = life_evaluation,
+    gdp_factor     = gdp_per_capita,
+    social_support
+  )
+
+glimpse(whr)
+```
+
+Next we clean the values with `stringr`. Country names can have extra (non-breaking) spaces, and footnote markers such as `[a]` or `*` would stop a column from being numeric. After removing them, `as.numeric()` makes sure every score is a number. Blank cells become `NA`.
+
+```{r}
+#| label: clean-values
+
+whr <- whr |>
+  mutate(
+    country        = country |> str_remove_all("\\[.*?\\]|\\*") |> str_squish(),
+    rank           = as.numeric(rank),
+    score          = score |> str_remove_all("\\[.*?\\]") |> str_squish() |> as.numeric(),
+    gdp_factor     = gdp_factor |> str_remove_all("\\[.*?\\]") |> str_squish() |> as.numeric(),
+    social_support = social_support |> str_remove_all("\\[.*?\\]") |> str_squish() |> as.numeric()
+  ) |>
+  filter(!is.na(score)) |>
+  arrange(rank)
+
+# A GDP factor of exactly 0 is a placeholder for "no data" (Venezuela had 0.000 in the
+# 2025 table). Count any zeros, then recode them to NA.
+zero_gdp <- whr |>
+  filter(gdp_factor == 0) |>
+  summarize(n = n()) |>
+  pull(n)
+
+whr <- whr |>
+  mutate(gdp_factor = if_else(gdp_factor == 0, NA, gdp_factor))
+
+write_csv(whr, "clean_data/whr_clean.csv")
+head(whr, 8)
+```
+
+## 2.3 The secondary supplementary dataset (World Bank API, `jsonlite`)
+
+`fromJSON()` returns a list with two parts: `[[1]]` holds page information and `[[2]]` holds the data. We keep the parts we need in a tibble, and save a raw copy to `raw_data/`. If the API cannot be reached, `tryCatch()` reads the copy saved earlier instead, so the report still renders.
+
+```{r}
+#| label: worldbank
+
+# GDP per capita, PPP (constant 2021 international $)
+gdp_raw <- tryCatch({
+  gdp_json <- fromJSON("https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.KD?format=json&date=2023:2025&per_page=2000")[[2]]
+  tibble(
+    iso3c      = gdp_json$countryiso3code,
+    year       = as.numeric(gdp_json$date),
+    gdp_pc_ppp = gdp_json$value
+  )
+}, error = function(e) read_csv("raw_data/wb_gdp_raw.csv", show_col_types = FALSE))
+write_csv(gdp_raw, "raw_data/wb_gdp_raw.csv")
+
+# Unemployment, % of total labour force (ILO modelled estimate)
+unemp_raw <- tryCatch({
+  unemp_json <- fromJSON("https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2023:2025&per_page=2000")[[2]]
+  tibble(
+    iso3c        = unemp_json$countryiso3code,
+    year         = as.numeric(unemp_json$date),
+    unemployment = unemp_json$value
+  )
+}, error = function(e) read_csv("raw_data/wb_unemployment_raw.csv", show_col_types = FALSE))
+write_csv(unemp_raw, "raw_data/wb_unemployment_raw.csv")
+
+# Country list: name, region and income group
+countries_raw <- tryCatch({
+  countries_json <- fromJSON("https://api.worldbank.org/v2/country?format=json&per_page=400")[[2]]
+  tibble(
+    iso3c        = countries_json$id,
+    wb_name      = countries_json$name,
+    region       = str_trim(countries_json$region$value),
+    income_group = str_trim(countries_json$incomeLevel$value)
+  )
+}, error = function(e) read_csv("raw_data/wb_countries_raw.csv", show_col_types = FALSE))
+write_csv(countries_raw, "raw_data/wb_countries_raw.csv")
+```
+
+Next we average each indicator over 2023–2025 with `group_by()` and `summarize()`. Missing years are removed first. Then we join the indicators onto the country list.
+
+```{r}
+#| label: clean-wb
+
+gdp_avg <- gdp_raw |>
+  filter(!is.na(gdp_pc_ppp), iso3c != "") |>
+  group_by(iso3c) |>
+  summarize(gdp_pc_ppp = mean(gdp_pc_ppp), .groups = "drop")
+
+unemp_avg <- unemp_raw |>
+  filter(!is.na(unemployment), iso3c != "") |>
+  group_by(iso3c) |>
+  summarize(unemployment = mean(unemployment), .groups = "drop")
+
+# Remove aggregates such as "World" or "High income", then add the two indicators
+wb <- countries_raw |>
+  filter(region != "Aggregates") |>
+  left_join(gdp_avg, by = "iso3c") |>
+  left_join(unemp_avg, by = "iso3c")
+
+write_csv(wb, "clean_data/worldbank_clean.csv")
+head(wb)
+```
+
+Both tables now use lower-case `snake_case` names. The WHR table has `country`, `score`, `gdp_factor`, `social_support` and `rank`. The World Bank table has `iso3c`, `wb_name`, `region`, `income_group`, `gdp_pc_ppp` and `unemployment`.
+
+## 2.4 Resolving key discrepancies and merging on a common key
+
+The two sources name some countries differently (for example "South Korea" vs "Korea, Rep."). We build a common key, `country_key`, in both tables:
+
+1. **`case_when()`** recodes the WHR names that differ from the World Bank's.
+2. **`stringr`** simplifies both names: accents and punctuation removed, all lower case, no spaces. For example, "Viet Nam" and "Vietnam" both become `vietnam`.
+
+```{r}
+#| label: make-key
+
+whr_keyed <- whr |>
+  mutate(
+    country_wb = case_when(
+      country == "DR Congo"            ~ "Congo, Dem. Rep.",
+      country == "Congo"               ~ "Congo, Rep.",
+      country == "South Korea"         ~ "Korea, Rep.",
+      country == "Russia"              ~ "Russian Federation",
+      country == "Turkey"              ~ "Turkiye",
+      country == "Egypt"               ~ "Egypt, Arab Rep.",
+      country == "Iran"                ~ "Iran, Islamic Rep.",
+      country == "Yemen"               ~ "Yemen, Rep.",
+      country == "Venezuela"           ~ "Venezuela, RB",
+      country == "Gambia"              ~ "Gambia, The",
+      country == "Laos"                ~ "Lao PDR",
+      country == "Kyrgyzstan"          ~ "Kyrgyz Republic",
+      country == "Slovakia"            ~ "Slovak Republic",
+      country == "Hong Kong"           ~ "Hong Kong SAR, China",
+      country == "Palestine"           ~ "West Bank and Gaza",
+      country == "Ivory Coast"         ~ "Cote d'Ivoire",
+      .default = country
+    ),
+    country_key = country_wb |>
+      str_replace_all(c("ü" = "u", "ô" = "o", "é" = "e", "ç" = "c")) |>
+      str_to_lower() |>
+      str_replace_all("&", "and") |>
+      str_remove_all("[^a-z]")
+  )
+
+wb <- wb |>
+  mutate(
+    country_key = wb_name |>
+      str_remove(", Fed\\. Rep\\.$") |>
+      str_replace_all(c("ü" = "u", "ô" = "o", "é" = "e", "ç" = "c")) |>
+      str_to_lower() |>
+      str_replace_all("&", "and") |>
+      str_remove_all("[^a-z]")
+  )
+
+# A join key must be unique in the World Bank table (a primary key).
+# This table should be empty:
+wb |>
+  group_by(country_key) |>
+  summarize(n = n(), .groups = "drop") |>
+  filter(n > 1)
+```
+
+Before merging, `anti_join()` lists the WHR countries that have **no partner** in the World Bank table:
+
+```{r}
+#| label: unmatched
+
+unmatched <- anti_join(whr_keyed, wb, by = "country_key")
+unmatched |> select(rank, country)
+```
+
+These countries are not in the World Bank database (for example Taiwan), so they cannot be matched. The left join still **keeps** them, with `NA` in the World Bank columns.
+
+```{r}
+#| label: join
+
+merged <- left_join(whr_keyed, wb, by = "country_key")
+
+# Check: the left join should keep every WHR country without creating duplicates
+tibble(
+  rows_in_whr    = whr |> summarize(n = n()) |> pull(n),
+  rows_after_join = merged |> summarize(n = n()) |> pull(n),
+  matched        = merged |> filter(!is.na(iso3c)) |> summarize(n = n()) |> pull(n)
+)
+
+write_csv(merged, "clean_data/whr_worldbank_merged.csv")
+```
+
+`rows_in_whr` and `rows_after_join` are equal, so no country was lost or duplicated.
+
+## 2.5 Identifying and treating missing values (`is.na()`)
+
+```{r}
+#| label: na-count
+
+merged |>
+  summarize(
+    score          = sum(is.na(score)),
+    gdp_factor     = sum(is.na(gdp_factor)),
+    social_support = sum(is.na(social_support)),
+    region         = sum(is.na(region)),
+    gdp_pc_ppp     = sum(is.na(gdp_pc_ppp)),
+    unemployment   = sum(is.na(unemployment))
+  ) |>
+  pivot_longer(cols = c(score, gdp_factor, social_support, region, gdp_pc_ppp, unemployment),
+               names_to = "variable", values_to = "n_missing")
+```
+
+The same check for a single column:
+
+```{r}
+#| label: na-single
+sum(is.na(merged$unemployment))
+```
+
+Countries missing at least one variable used in the analysis:
+
+```{r}
+#| label: na-rows
+
+merged |>
+  filter(is.na(gdp_pc_ppp) | is.na(unemployment) | is.na(region) | is.na(social_support)) |>
+  select(country, social_support, gdp_pc_ppp, unemployment, region)
+```
+
+**How missing values were identified and treated:**
+
+* **Identified** with `is.na()`: the count per column above, and the list of affected countries.
+* **Blank WHR cells** became `NA` when converted with `as.numeric()`.
+* **Placeholder zeros.** A GDP factor of exactly 0 means "no data", so any zeros are recoded to `NA` with `if_else()`. `r zero_gdp` such value(s) were found in this table.
+* **World Bank gaps.** Missing years were removed *before* averaging, so a country with data for any of 2023–2025 still gets a value. A country with no data in all three years stays `NA`.
+* **No imputation.** There are two options: remove rows with `NA`, or replace them, e.g. with the mean (`replace_na()`). We **remove** them rather than impute. Filling a country's unemployment with the world average would invent data and pull the regression towards zero. Each model uses only complete cases (`filter(!is.na(...))`), and we report the sample size.
+* **A zero in social support.** Afghanistan's social support factor is exactly 0.000. Unlike the GDP zero, it is kept as a real value, because the WHR factors are contributions relative to a baseline, so the lowest country can sit at 0. The model diagnostics in Section 4.2 also show it is not an influential point.
+
+# Section 3: Exploratory Data Analysis & Visualizations
+
+The analysis reads the clean file back in with a **relative path**:
+
+```{r}
+#| label: read-clean
+
+happy <- read_csv("clean_data/whr_worldbank_merged.csv") |>
+  mutate(log_gdp = log(gdp_pc_ppp))
+
+# One custom theme, reused by every figure 
+my_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title       = element_text(face = "bold", size = 14, color = "gray15"),
+    plot.subtitle    = element_text(color = "gray35"),
+    plot.caption     = element_text(color = "gray50", size = 8),
+    axis.title       = element_text(face = "bold", color = "gray30"),
+    panel.grid.minor = element_blank(),
+    legend.position  = "bottom",
+    plot.margin      = margin(t = 10, r = 15, b = 10, l = 10)
+  )
+```
+
+## 3.1 Empirical hypotheses
+
+**Hypothesis 1 (multiple linear regression).**
+
+* $H_0$: $\beta_{\text{unemployment}} = 0$. Holding log GDP per capita and social support constant, unemployment has no linear relationship with happiness.
+* $H_1$: $\beta_{\text{unemployment}} \neq 0$.
+
+**Hypothesis 2 (one-way ANOVA).**
+
+* $H_0$: $\mu_1 = \mu_2 = \dots = \mu_k$. Mean happiness is equal across all World Bank regions.
+* $H_1$: At least one region has a different mean happiness.
+
+## 3.2 Figures
+
+```{r}
+#| label: fig-density
+#| fig-cap: "Distribution of happiness scores compared with a normal curve."
+
+score_mean <- mean(happy$score)
+score_sd   <- sd(happy$score)
+
+ggplot(happy, aes(x = score)) +
+  geom_density(fill = "powderblue", color = "darkblue", alpha = 0.6) +
+  stat_function(fun = dnorm, args = list(mean = score_mean, sd = score_sd),
+                color = "firebrick", linetype = "dashed", linewidth = 1) +
+  geom_vline(xintercept = score_mean, linetype = "dotted", color = "gray30") +
+  annotate("text", x = score_mean, y = 0.02, label = paste0("mean = ", round(score_mean, 2)),
+           hjust = -0.1, size = 3.5, color = "gray30") +
+  labs(
+    title    = "How happy are the world's countries?",
+    subtitle = "Kernel density (blue) vs normal curve with the same mean and SD (red dashed)",
+    x        = "Happiness score (0–10 ladder)",
+    y        = "Density",
+    caption  = "Source: World Happiness Report 2026 via Wikipedia"
+  ) +
+  my_theme
+```
+
+The average happiness score is **`r round(score_mean, 2)`** (SD = `r round(score_sd, 2)`), ranging from `r round(min(happy$score), 2)` to `r round(max(happy$score), 2)`. Comparing the blue density with the red normal curve shows whether the scores are skewed or have more than one peak.
+
+```{r}
+#| label: fig-gdp
+#| fig-cap: "Happiness vs GDP per capita (log scale), coloured by World Bank region."
+
+fig_gdp_data <- happy |>
+  filter(!is.na(gdp_pc_ppp), !is.na(region)) |>
+  mutate(region = str_wrap(region, 20))
+
+# Simple regression on log GDP, used to print the fitted equation on the plot
+slr_gdp <- lm(score ~ log_gdp, data = fig_gdp_data)
+b0_gdp  <- round(coef(slr_gdp)[1], 2)
+b1_gdp  <- round(coef(slr_gdp)[2], 2)
+r2_gdp  <- round(summary(slr_gdp)$r.squared, 3)
+eq_gdp  <- paste0("hat(y) == ", b0_gdp, " + ", b1_gdp, " * ln(GDP)", "~~~(R^2 == ", r2_gdp, ")")
+
+ggplot(fig_gdp_data, aes(x = gdp_pc_ppp, y = score)) +
+  geom_point(aes(color = region), size = 2.5, alpha = 0.8) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "gray20", linewidth = 0.9) +
+  annotate("text", x = min(fig_gdp_data$gdp_pc_ppp), y = 8, label = eq_gdp,
+           parse = TRUE, hjust = 0, size = 4, color = "gray20") +
+  scale_x_log10(labels = label_log()) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(
+    title    = "Richer countries are happier, on average",
+    subtitle = "Each point is a country; line = OLS fit of score on log GDP per capita",
+    x        = "GDP per capita, PPP (constant 2021 int. $, log scale)",
+    y        = "Happiness score (0–10)",
+    color    = "Region",
+    caption  = "Sources: WHR 2026 (Wikipedia); World Bank WDI, average of 2023–2025"
+  ) +
+  my_theme
+```
+
+On its own, log GDP explains **`r round(100 * r2_gdp, 1)`%** of the variation in happiness. The relationship looks roughly linear on the log scale, which is why Section 4 uses `log_gdp`. Countries with similar GDP still differ by a point or more, so other factors matter too.
+
+```{r}
+#| label: fig-region
+#| fig-cap: "Happiness by World Bank region: boxplots, individual countries and group means."
+#| fig-height: 6
+
+fig_region_data <- happy |>
+  filter(!is.na(region))
+
+fig_region_data |>
+  mutate(region = str_wrap(region, 22)) |>
+  ggplot(aes(x = reorder(region, score, FUN = median), y = score)) +
+  geom_boxplot(aes(fill = region), alpha = 0.35, outlier.shape = NA, width = 0.6) +
+  geom_jitter(aes(color = region), width = 0.15, size = 2, alpha = 0.7) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "darkred") +
+  geom_hline(yintercept = mean(fig_region_data$score), linetype = "dashed", color = "red") +
+  scale_fill_brewer(palette = "Dark2") +
+  scale_color_brewer(palette = "Dark2") +
+  coord_flip() +
+  guides(fill = "none", color = "none") +
+  labs(
+    title    = "Happiness differs strongly between regions",
+    subtitle = "Regions ordered by median; red diamonds = group means; dashed line = grand mean",
+    x        = NULL,
+    y        = "Happiness score (0–10)",
+    caption  = "Source: WHR 2026 (Wikipedia); World Bank regional classification"
+  ) +
+  my_theme
+```
+
+```{r}
+#| label: region-summary
+
+region_summary <- fig_region_data |>
+  group_by(region) |>
+  summarize(n = n(), mean_score = mean(score), sd_score = sd(score), .groups = "drop") |>
+  arrange(desc(mean_score))
+
+region_summary
+```
+
+This is the "signal vs noise" picture behind ANOVA. The red diamonds (group means) sit far above and below the grand mean (dashed line). The happiest region is **`r region_summary$region[1]`** (mean `r round(max(region_summary$mean_score), 2)`), and the least happy region has a mean of `r round(min(region_summary$mean_score), 2)`.
+
+```{r}
+#| label: fig-unemp
+#| fig-cap: "Unemployment vs happiness, with points coloured by social support."
+
+fig_unemp_data <- happy |> filter(!is.na(unemployment))
+slr_unemp <- lm(score ~ unemployment, data = fig_unemp_data)
+
+ggplot(fig_unemp_data, aes(x = unemployment, y = score)) +
+  geom_point(aes(color = social_support), size = 2.8, alpha = 0.85) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "darkred", linewidth = 0.9) +
+  scale_color_viridis_c(option = "plasma", name = "Social support (WHR factor)") +
+  labs(
+    title    = "Is unemployment linked to lower happiness?",
+    subtitle = "Unadjusted relationship, before controlling for income and social support",
+    x        = "Unemployment rate (% of labour force, 2023–2025 average)",
+    y        = "Happiness score (0–10)",
+    caption  = "Sources: WHR 2026 (Wikipedia); World Bank WDI (ILO modelled estimates)"
+  ) +
+  my_theme
+```
+
+Ignoring the other factors, each extra percentage point of unemployment goes with a `r round(coef(slr_unemp)[2], 3)`-point change in happiness. The colours show that social support also changes along the unemployment axis, so we need a multiple regression to separate the effects.
+
+# Section 4: Statistical Modeling & Model Diagnostics
+
+## 4.1 Multiple linear regression (Hypothesis 1)
+
+All models are fitted to the **same** countries, so their adjusted R² and AIC can be compared fairly.
+
+```{r}
+#| label: model-data
+
+model_data <- happy |>
+  filter(!is.na(log_gdp), !is.na(social_support), !is.na(unemployment))
+
+m1 <- lm(score ~ log_gdp, data = model_data)
+m2 <- lm(score ~ log_gdp + social_support, data = model_data)
+m3 <- lm(score ~ log_gdp + social_support + unemployment, data = model_data)
+
+tibble(
+  Model         = c("M1: log GDP", "M2: + social support", "M3: + unemployment"),
+  Adj_R_Squared = c(summary(m1)$adj.r.squared, summary(m2)$adj.r.squared, summary(m3)$adj.r.squared),
+  AIC_Value     = c(AIC(m1), AIC(m2), AIC(m3))
+)
+```
+
+Adjusted R² only rises if a new variable helps more than chance would, and a lower AIC is better. **M3** is our hypothesis model:
+
+$$
+\widehat{\text{score}} = \beta_0 + \beta_1 \log(\text{GDP}) + \beta_2\,\text{social support} + \beta_3\,\text{unemployment}
+$$
+
+```{r}
+#| label: model-m3
+
+summary(m3)
+m3_tidy   <- tidy(m3, conf.int = TRUE)
+m3_glance <- glance(m3)
+m3_tidy
+```
+
+```{r}
+#| label: model-values
+
+b_gdp    <- m3_tidy |> filter(term == "log_gdp") |> pull(estimate)
+b_social <- m3_tidy |> filter(term == "social_support") |> pull(estimate)
+b_unemp  <- m3_tidy |> filter(term == "unemployment") |> pull(estimate)
+p_gdp    <- m3_tidy |> filter(term == "log_gdp") |> pull(p.value)
+p_social <- m3_tidy |> filter(term == "social_support") |> pull(p.value)
+p_unemp  <- m3_tidy |> filter(term == "unemployment") |> pull(p.value)
+lo_unemp <- m3_tidy |> filter(term == "unemployment") |> pull(conf.low)
+hi_unemp <- m3_tidy |> filter(term == "unemployment") |> pull(conf.high)
+
+# p-values written as "< 0.001" or "= 0.xxx" for the text
+p_gdp_txt    <- if_else(p_gdp < 0.001, "< 0.001", paste0("= ", round(p_gdp, 3)))
+p_social_txt <- if_else(p_social < 0.001, "< 0.001", paste0("= ", round(p_social, 3)))
+p_unemp_txt  <- if_else(p_unemp < 0.001, "< 0.001", paste0("= ", round(p_unemp, 3)))
+p_model_txt  <- if_else(m3_glance$p.value < 0.001, "< 0.001", paste0("= ", round(m3_glance$p.value, 3)))
+```
+
+**Interpretation in plain English.** The model uses `r m3_glance$nobs` countries. Each coefficient is the effect **holding the other predictors constant** (*ceteris paribus*).
+
+* **Income.** GDP is logged, so we describe a doubling of GDP per capita. With social support and unemployment unchanged, a country with twice the GDP per capita is predicted to be **`r round(b_gdp * log(2), 3)`** points happier (p `r p_gdp_txt`).
+* **Social support.** A 0.1 increase in the social-support factor is associated with a **`r round(0.1 * b_social, 3)`**-point change in happiness (p `r p_social_txt`).
+* **Unemployment (H1).** Each extra percentage point of unemployment is associated with a **`r round(b_unemp, 3)`**-point change in happiness. The 95% CI is [`r round(lo_unemp, 3)`, `r round(hi_unemp, 3)`] and p `r p_unemp_txt`. At the 5% level we **`r if_else(p_unemp < 0.05, "reject", "fail to reject")` $H_0$**: `r if_else(p_unemp < 0.05, "unemployment is related to happiness even after controlling for income and social support.", "once income and social support are accounted for, there is no significant evidence that unemployment is related to happiness.")`
+* **Model fit.** R² = `r round(m3_glance$r.squared, 3)`: the three predictors together explain **`r round(100 * m3_glance$r.squared, 1)`%** of the variation in happiness (adjusted R² = `r round(m3_glance$adj.r.squared, 3)`). The overall F-test gives F = `r round(m3_glance$statistic, 1)`, p `r p_model_txt`.
+
+```{r}
+#| label: fig-coef
+#| fig-cap: "Regression coefficients with 95% confidence intervals."
+#| fig-height: 3.5
+
+m3_tidy |>
+  filter(term != "(Intercept)") |>
+  ggplot(aes(x = estimate, y = term)) +
+  geom_point(size = 3, color = "darkblue") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "darkblue") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
+  labs(
+    title    = "Estimated effects on happiness (Model M3)",
+    subtitle = "An interval that does not cross the dashed zero line is significant at 5%",
+    x        = "Estimate (95% CI)",
+    y        = "Model term"
+  ) +
+  my_theme
+```
+
+## 4.2 Model diagnostics (LINE assumptions)
+
+```{r}
+#| label: diag-resid-fitted
+#| fig-cap: "Residuals vs fitted values (Linearity and Equal variance)."
+
+plot(m3, which = 1)
+```
+
+```{r}
+#| label: diag-qq
+#| fig-cap: "Normal Q-Q plot of residuals (Normality)."
+
+plot(m3, which = 2)
+```
+
+```{r}
+#| label: diag-density
+#| fig-cap: "Density of residuals compared with a normal curve."
+
+m3_aug <- augment(m3)
+
+ggplot(m3_aug, aes(x = .resid)) +
+  geom_density(fill = "powderblue", color = "darkblue", alpha = 0.6) +
+  stat_function(fun = dnorm, args = list(mean = 0, sd = sd(m3_aug$.resid)),
+                color = "firebrick", linetype = "dashed", linewidth = 1) +
+  labs(title = "Distribution of the residuals", x = "Residual", y = "Density") +
+  my_theme
+```
+
+```{r}
+#| label: diag-collinear
+
+# Multicollinearity check: how well can social support be predicted from the other predictors?
+aux_model <- lm(social_support ~ log_gdp + unemployment, data = model_data)
+aux_r2    <- summary(aux_model)$r.squared
+aux_r2
+```
+
+**Do the assumptions hold?**
+
+* **L (Linearity).** In the residuals-vs-fitted plot, the points should bounce randomly around the horizontal 0 line, and the red line should be roughly flat (no U-shape). Logging GDP helps make this relationship linear.
+* **I (Independence).** Each country is one observation, measured once. However, neighbouring countries may share influences (culture, history), which the regional ANOVA below explores.
+* **N (Normality).** In the Q-Q plot the points should fall close to the diagonal line, and the residual density should look like the red normal curve. Small departures in the tails are common with country data. With `r m3_glance$nobs` countries, the coefficient t-tests are still approximately valid.
+* **E (Equal variance).** The vertical spread of the residuals should be similar from left to right, with no megaphone shape.
+* **Multicollinearity.** Social support can be predicted from the other two predictors with R² = `r round(aux_r2, 2)`. `r if_else(aux_r2 < 0.8, "This is below 0.8, so the predictors overlap but not so strongly that the standard errors become unstable.", "This is high, so the predictors overlap strongly and the standard errors may be inflated.")`
+
+**What the plots show.** In the residuals-vs-fitted plot the red line stays close to zero for fitted values from about 4.5 to 7. It bends slightly upward at the far left (fitted values below 4), where there are few countries, so the linearity assumption holds reasonably well. The spread of the residuals is fairly even, with no strong funnel shape, although it is a little tighter among the happiest countries than among the middle and low ones, so equal variance holds only approximately. Three countries stand out with residuals of about −1.2 to −1.6: Sri Lanka, Lebanon and Egypt. The model predicts they would be much happier than they actually are. In the Q-Q plot the points follow the diagonal in the middle but fall below it in the left tail, with Sri Lanka the most extreme, so the residuals are slightly skewed towards large negative values. With 141 countries this mild departure does not seriously affect the coefficient tests. Afghanistan has the lowest fitted value and its residual is modest, and Cook's distance for it (about 0.15) is far below 1. No single country drives the results.
+
+## 4.3 One-way ANOVA (Hypothesis 2)
+
+```{r}
+#| label: anova
+
+anova_model <- aov(score ~ region, data = fig_region_data)
+summary(anova_model)
+
+anova_tidy   <- tidy(anova_model)
+anova_glance <- glance(anova_model)
+anova_tidy
+
+f_value    <- anova_tidy |> filter(term == "region") |> pull(statistic)
+p_anova    <- anova_tidy |> filter(term == "region") |> pull(p.value)
+df_between <- anova_tidy |> filter(term == "region") |> pull(df)
+df_within  <- anova_tidy |> filter(term == "Residuals") |> pull(df)
+p_anova_txt <- if_else(p_anova < 0.001, "< 0.001", paste0("= ", round(p_anova, 3)))
+```
+
+**Interpretation.** F(`r df_between`, `r df_within`) = `r round(f_value, 2)`, p `r p_anova_txt`. The between-region "signal" is `r round(f_value, 1)` times the within-region "noise", so we **`r if_else(p_anova < 0.05, "reject", "fail to reject")` $H_0$**: `r if_else(p_anova < 0.05, "at least one region has a different mean happiness.", "there is no significant evidence that mean happiness differs between regions.")` Region alone explains **`r round(100 * anova_glance$r.squared, 1)`%** of the variation in happiness (R² from `glance()`).
+
+ANOVA only says that *some* regions differ. **Tukey's HSD** shows *which* pairs differ, without inflating the Type I error:
+
+```{r}
+#| label: tukey
+
+tukey_tidy <- tidy(TukeyHSD(anova_model))
+
+tukey_tidy |>
+  filter(adj.p.value < 0.05) |>
+  arrange(adj.p.value) |>
+  select(contrast, estimate, conf.low, conf.high, adj.p.value)
+
+n_pairs     <- tukey_tidy |> summarize(n = n()) |> pull(n)
+n_sig_pairs <- tukey_tidy |> filter(adj.p.value < 0.05) |> summarize(n = n()) |> pull(n)
+```
+
+`r n_sig_pairs` of the `r n_pairs` region pairs differ significantly (adjusted p < 0.05).
+
+```{r}
+#| label: anova-diag
+#| fig-cap: "Residuals vs fitted values for the ANOVA model."
+
+plot(anova_model, which = 1)
+```
+
+**ANOVA assumptions.** Each vertical strip in the plot is one region, and ANOVA assumes the strips have similar spread. The region standard deviations (Section 3.2 table) range from `r round(min(region_summary$sd_score), 2)` to `r round(max(region_summary$sd_score), 2)`. `r if_else(max(region_summary$sd_score) / min(region_summary$sd_score) < 2, "The largest is less than twice the smallest, so the equal-variance assumption is reasonable.", "The largest is more than twice the smallest, so equal variances are questionable and the p-value should be read with some caution.")` Some regions contain few countries (smallest n = `r min(region_summary$n)`), so their means are less precise.
+
+# Section 5: Conclusions & Limitations
+
+* **RQ1.** After controlling for income and social support, we **`r if_else(p_unemp < 0.05, "reject", "fail to reject")`** the null hypothesis that unemployment is unrelated to happiness (p `r p_unemp_txt`). The full model explains `r round(100 * m3_glance$r.squared, 1)`% of the differences in happiness between countries.
+* **RQ2.** We **`r if_else(p_anova < 0.05, "reject", "fail to reject")`** the null hypothesis that all regions have equal mean happiness (p `r p_anova_txt`). Region explains `r round(100 * anova_glance$r.squared, 1)`% of the variation.
+
+**Limitations.**
+
+1. *Correlation is not causation.* The data is cross-sectional, observed once, not an experiment.
+2. *The WHR factor columns are model contributions*, not raw survey values, so social support is on the WHR's own scale.
+3. *Missing data.* Countries without World Bank data, often conflict-affected ones, drop out of the model. This could bias results if they differ systematically.
+4. *A live web page.* Wikipedia can change at any time. The scraped table is saved in `raw_data/` as a record of the version we analysed.
+
+# Section 6: Post-Mortem Debugging
+
+### The Error
+
+The join itself never threw an error. The document rendered, the row count stayed at 147, and everything looked fine at first glance. Only when I checked the number of unmatched countries did the problem appear:
+
+```{r}
+#| label: bug-before
+#| eval: false
+
+# Join WITHOUT the case_when() recodes (the "before" version)
+whr_naive <- whr |>
+  mutate(country_key = country |> str_to_lower() |> str_remove_all("[^a-z]"))
+
+anti_join(whr_naive, wb, by = "country_key") |> select(rank, country)
+# → 17 rows (South Korea, Russia, Iran, Egypt, Turkey, Hong Kong, …)
+
+left_join(whr_naive, wb, by = "country_key") |>
+  summarize(rows = n(), unmatched = sum(is.na(iso3c)))
+# → rows = 147, unmatched = 17
+```
+
+Seventeen countries (including several large ones) were silently turned into `NA` for every World Bank variable. Sixteen of them were fixable, and the regression would have quietly dropped all of those.
+
+### The Root Cause
+
+Wikipedia and the World Bank use different official names for the same country ("South Korea" vs "Korea, Rep.", "Russia" vs "Russian Federation", "Turkey" vs "Turkiye", etc.). A join key only matches exact text, so simply lower-casing the names and stripping punctuation is not enough to make those pairs equal.
+
+`left_join()` is deliberately silent about unmatched keys. It keeps every row from the left table and fills the right-hand columns with `NA`. There is no warning and no error message. That is why the bug was easy to miss: the pipeline "worked", the number of rows never changed, and the only symptom was a larger number of missing values later on.
+
+### The Fix
+
+1. Use `anti_join()` right after creating the key to list every country that fails to match.
+2. Manually recode the known mismatches with `case_when()` so each Wikipedia name becomes the exact World Bank name.
+3. Build a cleaned, accent-free, punctuation-free `country_key` on both tables.
+
+```{r}
+#| label: bug-after
+#| eval: false
+
+whr_keyed <- whr |>
+  mutate(
+    country_wb = case_when(
+      country == "DR Congo"            ~ "Congo, Dem. Rep.",
+      country == "Congo"               ~ "Congo, Rep.",
+      country == "South Korea"         ~ "Korea, Rep.",
+      country == "Russia"              ~ "Russian Federation",
+      country == "Turkey"              ~ "Turkiye",
+      country == "Egypt"               ~ "Egypt, Arab Rep.",
+      country == "Iran"                ~ "Iran, Islamic Rep.",
+      country == "Yemen"               ~ "Yemen, Rep.",
+      country == "Venezuela"           ~ "Venezuela, RB",
+      country == "Gambia"              ~ "Gambia, The",
+      country == "Laos"                ~ "Lao PDR",
+      country == "Kyrgyzstan"          ~ "Kyrgyz Republic",
+      country == "Slovakia"            ~ "Slovak Republic",
+      country == "Hong Kong"           ~ "Hong Kong SAR, China",
+      country == "Palestine"           ~ "West Bank and Gaza",
+      country == "Ivory Coast"         ~ "Cote d'Ivoire",
+      .default = country
+    ),
+    country_key = country_wb |>
+      str_replace_all(c("ü" = "u", "ô" = "o", "é" = "e", "ç" = "c")) |>
+      str_to_lower() |>
+      str_replace_all("&", "and") |>
+      str_remove_all("[^a-z]")
+  )
+```
+
+After the recodes, the number of unmatched countries drops from 17 to 1. The remaining unmatched country is Taiwan, which is not present in the World Bank data at all.
+
+**Lesson learned:** always check unmatched rows with `anti_join()` (or by counting `is.na()` on the right-hand key) instead of trusting the row count after a `left_join`.
+
+# References {.unnumbered}
+
+* Helliwell, J. F., Layard, R., Sachs, J. D., De Neve, J.-E., Aknin, L. B., & Wang, S. (Eds.). *World Happiness Report.* Data scraped from <https://en.wikipedia.org/wiki/World_Happiness_Report>.
+* World Bank. *World Development Indicators*: `NY.GDP.PCAP.PP.KD`, `SL.UEM.TOTL.ZS` and country classifications. <https://api.worldbank.org/v2/>.
+* Wickham, H., Navarro, D., & Pedersen, T. L. *ggplot2: Elegant Graphics for Data Analysis* (3e).

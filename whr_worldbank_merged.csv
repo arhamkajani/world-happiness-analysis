@@ -1,0 +1,148 @@
+rank,country,score,gdp_factor,social_support,country_wb,country_key,iso3c,wb_name,region,income_group,gdp_pc_ppp,unemployment
+1,Finland,7.764,1.915,1.638,Finland,finland,FIN,Finland,Europe & Central Asia,High income,56193.2383448444,8.336666666666666
+2,Iceland,7.54,1.971,1.72,Iceland,iceland,ISL,Iceland,Europe & Central Asia,High income,68797.6576676844,3.581
+3,Denmark,7.539,1.986,1.633,Denmark,denmark,DNK,Denmark,Europe & Central Asia,High income,71588.76632006624,5.327
+4,Costa Rica,7.439,1.697,1.483,Costa Rica,costarica,CRI,Costa Rica,Latin America & Caribbean,High income,27382.33360316057,7.367999999999999
+5,Sweden,7.255,1.95,1.57,Sweden,sweden,SWE,Sweden,Europe & Central Asia,High income,63054.42619488537,8.235
+6,Norway,7.242,2.057,1.626,Norway,norway,NOR,Norway,Europe & Central Asia,High income,94780.76808660873,4.070333333333333
+7,Netherlands,7.223,1.983,1.539,Netherlands,netherlands,NLD,Netherlands,Europe & Central Asia,High income,70637.6121182319,3.7030000000000003
+8,Israel,7.187,1.867,1.606,Israel,israel,ISR,Israel,"Middle East, North Africa, Afghanistan & Pakistan",High income,47838.7973863507,3.485
+9,Luxembourg,7.063,2.162,1.465,Luxembourg,luxembourg,LUX,Luxembourg,Europe & Central Asia,High income,128679.45300833233,5.975666666666667
+10,Switzerland,7.018,2.028,1.534,Switzerland,switzerland,CHE,Switzerland,Europe & Central Asia,High income,85532.83836393197,4.419666666666667
+11,New Zealand,6.995,1.876,1.58,New Zealand,newzealand,NZL,New Zealand,East Asia & Pacific,High income,48716.87261641583,4.511333333333333
+12,Mexico,6.972,1.636,1.366,Mexico,mexico,MEX,Mexico,Latin America & Caribbean,Upper middle income,21930.166089739334,2.7053333333333334
+13,Ireland,6.928,2.146,1.558,Ireland,ireland,IRL,Ireland,Europe & Central Asia,High income,121563.16382401367,4.391666666666667
+14,Belgium,6.926,1.951,1.52,Belgium,belgium,BEL,Belgium,Europe & Central Asia,High income,63335.10932282273,5.717666666666666
+15,Australia,6.916,1.937,1.497,Australia,australia,AUS,Australia,East Asia & Pacific,High income,60573.021206719,3.9
+16,Kosovo,6.91,1.535,1.293,Kosovo,kosovo,XKX,Kosovo,Europe & Central Asia,Upper middle income,15458.004795970099,NA
+17,Germany,6.882,1.948,1.49,Germany,germany,DEU,Germany,Europe & Central Asia,High income,63543.126236692835,3.394
+18,Slovenia,6.868,1.872,1.594,Slovenia,slovenia,SVN,Slovenia,Europe & Central Asia,High income,48839.54847731587,3.509
+19,Austria,6.845,1.954,1.474,Austria,austria,AUT,Austria,Europe & Central Asia,High income,64415.6470219803,5.3486666666666665
+20,Czech Republic,6.821,1.869,1.594,Czech Republic,czechrepublic,NA,NA,NA,NA,NA,NA
+21,United Arab Emirates,6.821,1.98,1.096,United Arab Emirates,unitedarabemirates,ARE,United Arab Emirates,"Middle East, North Africa, Afghanistan & Pakistan",High income,71356.272838344,2.1616666666666666
+22,Saudi Arabia,6.817,1.949,1.412,Saudi Arabia,saudiarabia,SAU,Saudi Arabia,"Middle East, North Africa, Afghanistan & Pakistan",High income,63594.30525280153,3.521333333333333
+23,United States,6.816,2.002,1.516,United States,unitedstates,USA,United States,North America,High income,75660.3866180819,3.952666666666667
+24,Poland,6.768,1.851,1.479,Poland,poland,POL,Poland,Europe & Central Asia,High income,45363.28016809527,2.842
+25,Canada,6.741,1.917,1.525,Canada,canada,CAN,Canada,North America,High income,57891.717060438736,6.224333333333333
+26,Taiwan,6.714,1.959,1.446,Taiwan,taiwan,NA,NA,NA,NA,NA,NA
+27,Belize,6.711,1.471,1.42,Belize,belize,BLZ,Belize,Latin America & Caribbean,Upper middle income,12507.878071779332,8.610666666666667
+28,Lithuania,6.704,1.863,1.555,Lithuania,lithuania,LTU,Lithuania,Europe & Central Asia,High income,48007.34395062727,6.807666666666667
+29,United Kingdom,6.694,1.896,1.458,United Kingdom,unitedkingdom,GBR,United Kingdom,Europe & Central Asia,High income,53814.3460206145,4.3773333333333335
+30,Serbia,6.691,1.696,1.543,Serbia,serbia,SRB,Serbia,Europe & Central Asia,Upper middle income,26770.103728294867,7.543666666666667
+31,Uruguay,6.635,1.748,1.54,Uruguay,uruguay,URY,Uruguay,Latin America & Caribbean,High income,31997.3581502551,8.026666666666667
+32,Brazil,6.634,1.602,1.396,Brazil,brazil,BRA,Brazil,Latin America & Caribbean,Upper middle income,19585.624846088034,6.906
+33,Kazakhstan,6.633,1.782,1.599,Kazakhstan,kazakhstan,KAZ,Kazakhstan,Europe & Central Asia,Upper middle income,36175.92578719733,4.813
+34,Romania,6.629,1.818,1.233,Romania,romania,ROU,Romania,Europe & Central Asia,High income,40695.467314378,5.660333333333334
+35,France,6.586,1.907,1.435,France,france,FRA,France,Europe & Central Asia,High income,54770.28245923296,7.425666666666666
+36,Singapore,6.585,2.167,1.471,Singapore,singapore,SGP,Singapore,East Asia & Pacific,High income,134812.74004616798,2.9996666666666667
+37,El Salvador,6.578,1.448,1.086,El Salvador,elsalvador,SLV,El Salvador,Latin America & Caribbean,Upper middle income,11700.461972171734,3.1853333333333333
+38,Italy,6.574,1.899,1.405,Italy,italy,ITA,Italy,Europe & Central Asia,High income,53321.22871989363,6.839333333333333
+39,Panama,6.547,1.787,1.479,Panama,panama,PAN,Panama,Latin America & Caribbean,High income,36599.47808778377,7.785
+40,Kuwait,6.543,1.862,1.316,Kuwait,kuwait,KWT,Kuwait,"Middle East, North Africa, Afghanistan & Pakistan",High income,47569.4589068841,2.1373333333333333
+41,Spain,6.54,1.871,1.552,Spain,spain,ESP,Spain,Europe & Central Asia,High income,48340.61994787027,11.318333333333333
+42,Guatemala,6.533,1.472,1.175,Guatemala,guatemala,GTM,Guatemala,Latin America & Caribbean,Upper middle income,12670.2932500544,2.5203333333333333
+43,Malta,6.436,1.942,1.532,Malta,malta,MLT,Malta,"Middle East, North Africa, Afghanistan & Pakistan",High income,60886.97726858316,3.158333333333333
+44,Argentina,6.43,1.7,1.517,Argentina,argentina,ARG,Argentina,Latin America & Caribbean,Upper middle income,27290.0896933564,6.811333333333334
+45,Vietnam,6.428,1.51,1.375,Vietnam,vietnam,VNM,Viet Nam,East Asia & Pacific,Upper middle income,14462.857153867833,1.59
+46,Estonia,6.41,1.824,1.604,Estonia,estonia,EST,Estonia,Europe & Central Asia,High income,42248.66996110013,7.4303333333333335
+47,Bosnia and Herzegovina,6.381,1.616,1.425,Bosnia and Herzegovina,bosniaandherzegovina,BIH,Bosnia and Herzegovina,Europe & Central Asia,Upper middle income,20541.319720615465,10.798333333333334
+48,Latvia,6.365,1.797,1.61,Latvia,latvia,LVA,Latvia,Europe & Central Asia,High income,37892.268394648905,6.644333333333333
+49,Jamaica,6.305,1.445,1.554,Jamaica,jamaica,JAM,Jamaica,Latin America & Caribbean,Upper middle income,11370.147121934666,3.153
+50,Chile,6.302,1.73,1.427,Chile,chile,CHL,Chile,Latin America & Caribbean,High income,30243.828422941468,8.901666666666667
+51,Nicaragua,6.301,1.32,1.349,Nicaragua,nicaragua,NIC,Nicaragua,Latin America & Caribbean,Lower middle income,7696.99839303496,4.906000000000001
+52,Thailand,6.296,1.632,1.424,Thailand,thailand,THA,Thailand,East Asia & Pacific,Upper middle income,21852.991990755665,0.765
+53,Uzbekistan,6.283,1.415,1.527,Uzbekistan,uzbekistan,UZB,Uzbekistan,Europe & Central Asia,Lower middle income,12664.792991501234,4.498333333333333
+54,Slovakia,6.255,1.815,1.63,Slovak Republic,slovakrepublic,SVK,Slovak Republic,Europe & Central Asia,High income,40163.19584136373,5.500666666666667
+55,Bahrain,6.254,1.93,1.293,Bahrain,bahrain,BHR,Bahrain,"Middle East, North Africa, Afghanistan & Pakistan",High income,59146.73491240353,1.0783333333333334
+56,Philippines,6.206,1.413,1.285,Philippines,philippines,PHL,Philippines,East Asia & Pacific,Upper middle income,10341.41663242087,2.2123333333333335
+57,Paraguay,6.198,1.547,1.529,Paraguay,paraguay,PRY,Paraguay,Latin America & Caribbean,Upper middle income,16481.64161403023,5.427666666666666
+58,Oman,6.197,1.789,1.286,Oman,oman,OMN,Oman,"Middle East, North Africa, Afghanistan & Pakistan",High income,36868.666683590665,3.21
+59,Ecuador,6.144,1.505,1.168,Ecuador,ecuador,ECU,Ecuador,Latin America & Caribbean,Upper middle income,14187.609254488467,3.4236666666666666
+60,Montenegro,6.139,1.709,1.485,Montenegro,montenegro,MNE,Montenegro,Europe & Central Asia,Upper middle income,28136.406369448367,13.308
+61,Japan,6.13,1.858,1.414,Japan,japan,JPN,Japan,East Asia & Pacific,High income,47716.8115015885,2.517
+62,Cyprus,6.126,1.892,1.215,Cyprus,cyprus,CYP,Cyprus,Europe & Central Asia,High income,55294.100260416664,5.219666666666667
+63,Honduras,6.096,1.277,1.083,Honduras,honduras,HND,Honduras,Latin America & Caribbean,Lower middle income,6594.96357632013,5.3
+64,Dominican Republic,6.093,1.664,1.406,Dominican Republic,dominicanrepublic,DOM,Dominican Republic,Latin America & Caribbean,Upper middle income,24018.5737262462,5.3196666666666665
+65,China,6.074,1.662,0.963,China,china,CHN,China,East Asia & Pacific,Upper middle income,23865.083465743268,4.625
+66,Kyrgyzstan,6.049,1.296,1.565,Kyrgyz Republic,kyrgyzrepublic,KGZ,Kyrgyz Republic,Europe & Central Asia,Lower middle income,7221.600415959887,3.505
+67,South Korea,6.04,1.906,1.23,"Korea, Rep.",korearep,KOR,"Korea, Rep.",East Asia & Pacific,High income,55112.60402989853,2.714
+68,Colombia,6.04,1.586,1.374,Colombia,colombia,COL,Colombia,Latin America & Caribbean,Upper middle income,18551.304821408234,9.166666666666666
+69,Portugal,6.029,1.83,1.461,Portugal,portugal,PRT,Portugal,Europe & Central Asia,High income,40208.53844648394,6.387333333333333
+70,Croatia,6.009,1.834,1.562,Croatia,croatia,HRV,Croatia,Europe & Central Asia,High income,43188.20580065333,5.374333333333333
+71,Malaysia,6.005,1.766,1.17,Malaysia,malaysia,MYS,Malaysia,East Asia & Pacific,Upper middle income,34169.217948703365,3.8226666666666667
+72,Peru,5.974,1.535,1.24,Peru,peru,PER,Peru,Latin America & Caribbean,Upper middle income,15710.077273181634,5.071666666666666
+73,Mauritius,5.939,1.707,1.384,Mauritius,mauritius,MUS,Mauritius,Sub-Saharan Africa,Upper middle income,29810.5818371771,5.584666666666666
+74,Hungary,5.937,1.819,1.625,Hungary,hungary,HUN,Hungary,Europe & Central Asia,High income,40747.44420131803,4.372333333333334
+75,Mongolia,5.936,1.558,1.615,Mongolia,mongolia,MNG,Mongolia,East Asia & Pacific,Upper middle income,16909.1417690496,5.189666666666667
+76,Trinidad and Tobago,5.905,1.748,1.413,Trinidad and Tobago,trinidadandtobago,TTO,Trinidad and Tobago,Latin America & Caribbean,High income,31736.3722936471,3.3360000000000003
+77,Moldova,5.851,1.55,1.277,Moldova,moldova,MDA,Moldova,Europe & Central Asia,Upper middle income,16510.377031295735,1.5006666666666666
+78,Bolivia,5.835,1.442,1.2,Bolivia,bolivia,BOL,Bolivia,Latin America & Caribbean,Lower middle income,11315.281295914134,3.0883333333333334
+79,Russia,5.834,1.821,1.331,Russian Federation,russianfederation,RUS,Russian Federation,Europe & Central Asia,High income,41376.869791666664,2.5463333333333336
+80,Venezuela,5.756,NA,1.335,"Venezuela, RB",venezuelarb,VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,NA,5.345
+81,Libya,5.731,1.48,1.136,Libya,libya,LBY,Libya,"Middle East, North Africa, Afghanistan & Pakistan",Upper middle income,13351.267301720232,18.852
+82,North Macedonia,5.719,1.665,1.448,North Macedonia,northmacedonia,MKD,North Macedonia,Europe & Central Asia,Upper middle income,25514.433457324933,12.565
+83,Algeria,5.714,1.535,1.275,Algeria,algeria,DZA,Algeria,"Middle East, North Africa, Afghanistan & Pakistan",Upper middle income,15514.6526071056,11.644333333333332
+84,Bulgaria,5.703,1.768,1.587,Bulgaria,bulgaria,BGR,Bulgaria,Europe & Central Asia,High income,34052.6355545958,4.0183333333333335
+85,Greece,5.697,1.795,1.257,Greece,greece,GRC,Greece,Europe & Central Asia,High income,37578.431923687065,9.860999999999999
+86,Albania,5.662,1.631,1.026,Albania,albania,ALB,Albania,Europe & Central Asia,Upper middle income,21580.799861710435,10.761333333333333
+87,Indonesia,5.617,1.512,1.229,Indonesia,indonesia,IDN,Indonesia,East Asia & Pacific,Upper middle income,14483.892114136266,3.282
+88,Tajikistan,5.591,1.18,1.476,Tajikistan,tajikistan,TJK,Tajikistan,Europe & Central Asia,Lower middle income,4763.368037053793,7.003
+89,Armenia,5.584,1.608,1.225,Armenia,armenia,ARM,Armenia,Europe & Central Asia,Upper middle income,20204.88085791527,12.560333333333332
+90,Hong Kong,5.569,1.96,1.33,"Hong Kong SAR, China",hongkongsarchina,HKG,"Hong Kong SAR, China",East Asia & Pacific,High income,66463.52640704383,2.912
+91,Georgia,5.517,1.669,1.201,Georgia,georgia,GEO,Georgia,Europe & Central Asia,Upper middle income,23529.4739001832,11.734333333333334
+92,Laos,5.515,1.357,0.866,Lao PDR,laopdr,LAO,Lao PDR,East Asia & Pacific,Lower middle income,8623.30004362651,1.1823333333333332
+93,Mozambique,5.336,0.839,1.018,Mozambique,mozambique,MOZ,Mozambique,Sub-Saharan Africa,Low income,1489.6555708210067,6.652333333333333
+94,Turkey,5.3,1.785,1.313,Turkiye,turkiye,TUR,Turkiye,Europe & Central Asia,Upper middle income,36225.8560234553,8.902666666666667
+95,Iraq,5.212,1.477,1.127,Iraq,iraq,IRQ,Iraq,"Middle East, North Africa, Afghanistan & Pakistan",Upper middle income,11430.430430805134,15.339
+96,Gabon,5.167,1.591,1.003,Gabon,gabon,GAB,Gabon,Sub-Saharan Africa,Upper middle income,18917.424658118798,20.135333333333335
+97,Iran,5.151,1.565,1.249,"Iran, Islamic Rep.",iranislamicrep,IRN,"Iran, Islamic Rep.","Middle East, North Africa, Afghanistan & Pakistan",Upper middle income,17234.598824809167,8.192
+98,Ivory Coast,5.148,1.285,0.694,Cote d'Ivoire,cotedivoire,CIV,Cote d'Ivoire,Sub-Saharan Africa,Lower middle income,6760.927536432973,2.2863333333333333
+99,Nepal,5.147,1.2,1.099,Nepal,nepal,NPL,Nepal,South Asia,Lower middle income,5061.859557093133,10.467333333333332
+100,Cameroon,5.083,1.191,0.9,Cameroon,cameroon,CMR,Cameroon,Sub-Saharan Africa,Lower middle income,4916.94543755745,3.604
+101,South Africa,5.009,1.494,1.285,South Africa,southafrica,ZAF,South Africa,Sub-Saharan Africa,Upper middle income,14190.883301340133,32.256
+102,Azerbaijan,4.993,1.636,0.979,Azerbaijan,azerbaijan,AZE,Azerbaijan,Europe & Central Asia,Upper middle income,21907.6131695051,5.581666666666666
+103,Niger,4.94,0.89,0.651,Niger,niger,NER,Niger,Sub-Saharan Africa,Low income,1789.0569296189901,0.3923333333333333
+104,Pakistan,4.868,1.224,0.556,Pakistan,pakistan,PAK,Pakistan,"Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,5514.929019799753,5.383
+105,Tunisia,4.798,1.475,1.043,Tunisia,tunisia,TUN,Tunisia,"Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,12814.503804972133,15.185
+106,Nigeria,4.788,1.335,1.083,Nigeria,nigeria,NGA,Nigeria,Sub-Saharan Africa,Lower middle income,7994.06320622006,3.061
+107,Senegal,4.787,1.164,0.882,Senegal,senegal,SEN,Senegal,Sub-Saharan Africa,Lower middle income,5084.978464393863,2.7689999999999997
+108,Namibia,4.781,1.41,1.411,Namibia,namibia,NAM,Namibia,Sub-Saharan Africa,Lower middle income,10214.962881809533,19.200666666666667
+109,Palestine,4.694,1.242,1.335,West Bank and Gaza,westbankandgaza,PSE,West Bank and Gaza,"Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,4675.263719915327,NA
+110,Kenya,4.674,1.242,0.879,Kenya,kenya,KEN,Kenya,Sub-Saharan Africa,Lower middle income,5842.94185790585,5.448333333333333
+111,Ukraine,4.658,1.547,1.303,Ukraine,ukraine,UKR,Ukraine,Europe & Central Asia,Upper middle income,16147.82421875,NA
+112,Morocco,4.646,1.376,0.401,Morocco,morocco,MAR,Morocco,"Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,9245.261393229166,8.999666666666666
+113,Guinea,4.609,1.132,0.622,Guinea,guinea,GIN,Guinea,Sub-Saharan Africa,Lower middle income,6369.585196168184,5.145333333333333
+114,Mali,4.588,1.036,0.779,Mali,mali,MLI,Mali,Sub-Saharan Africa,Low income,2924.1468355470834,2.9006666666666665
+115,Ghana,4.554,1.297,0.961,Ghana,ghana,GHA,Ghana,Sub-Saharan Africa,Lower middle income,7079.723291721827,2.876
+116,India,4.536,1.397,0.732,India,india,IND,India,South Asia,Lower middle income,9487.07425449449,4.188
+117,Somalia,4.508,0.818,0.791,Somalia,somalia,SOM,"Somalia, Fed. Rep.",Sub-Saharan Africa,Low income,1418.7177110270065,18.952333333333335
+118,Uganda,4.491,1.032,1.181,Uganda,uganda,UGA,Uganda,Sub-Saharan Africa,Low income,2883.7017610391067,2.7466666666666666
+119,Jordan,4.478,1.388,1.055,Jordan,jordan,JOR,Jordan,"Middle East, North Africa, Afghanistan & Pakistan",Upper middle income,10523.762600563634,16.616
+120,Mauritania,4.473,1.272,0.787,Mauritania,mauritania,MRT,Mauritania,Sub-Saharan Africa,Lower middle income,6413.999888150177,10.315333333333333
+121,Cambodia,4.462,1.295,1.075,Cambodia,cambodia,KHM,Cambodia,East Asia & Pacific,Lower middle income,7002.31806639263,0.25766666666666665
+122,Congo,4.456,1.259,0.554,"Congo, Rep.",congorep,COG,"Congo, Rep.",Sub-Saharan Africa,Lower middle income,6172.98089018961,19.89666666666667
+123,Burkina Faso,4.455,0.995,0.63,Burkina Faso,burkinafaso,BFA,Burkina Faso,Sub-Saharan Africa,Low income,2553.179252620593,3.506333333333333
+124,Benin,4.393,1.122,0.087,Benin,benin,BEN,Benin,Sub-Saharan Africa,Lower middle income,4616.79855692006,1.6223333333333334
+125,Chad,4.385,0.979,0.676,Chad,chad,TCD,Chad,Sub-Saharan Africa,Low income,2438.5006482113035,1.0563333333333333
+126,Lesotho,4.375,1.007,1.135,Lesotho,lesotho,LSO,Lesotho,Sub-Saharan Africa,Lower middle income,2687.0541883853666,16.334333333333333
+127,Bangladesh,4.319,1.353,0.245,Bangladesh,bangladesh,BGD,Bangladesh,South Asia,Lower middle income,8468.64623620949,3.5883333333333334
+128,Gambia,4.306,1.05,0.853,"Gambia, The",gambiathe,GMB,"Gambia, The",Sub-Saharan Africa,Low income,3069.2035170745467,6.493333333333333
+129,Myanmar,4.287,1.211,0.977,Myanmar,myanmar,MMR,Myanmar,East Asia & Pacific,Lower middle income,5259.177599493097,2.9703333333333335
+130,Liberia,4.28,0.867,0.815,Liberia,liberia,LBR,Liberia,Sub-Saharan Africa,Low income,1652.1402704484099,2.901
+131,Togo,4.277,1.039,0.572,Togo,togo,TGO,Togo,Sub-Saharan Africa,Lower middle income,3351.0182588216703,1.9616666666666667
+132,Madagascar,4.174,0.867,0.71,Madagascar,madagascar,MDG,Madagascar,Sub-Saharan Africa,Low income,1652.4109708952467,3.0453333333333332
+133,Zambia,4.106,1.109,0.861,Zambia,zambia,ZMB,Zambia,Sub-Saharan Africa,Lower middle income,3727.51559418714,5.892333333333333
+134,Sri Lanka,4.013,1.496,1.13,Sri Lanka,srilanka,LKA,Sri Lanka,South Asia,Upper middle income,13813.632395794366,4.257333333333333
+135,Ethiopia,3.985,1.033,0.854,Ethiopia,ethiopia,ETH,Ethiopia,Sub-Saharan Africa,Low income,2915.016518931863,3.3516666666666666
+136,Comoros,3.925,1.089,0.352,Comoros,comoros,COM,Comoros,Sub-Saharan Africa,Lower middle income,3560.6620004452334,3.8223333333333334
+137,Eswatini,3.909,1.41,1.036,Eswatini,eswatini,SWZ,Eswatini,Sub-Saharan Africa,Lower middle income,10443.644370617367,34.485
+138,Tanzania,3.902,1.108,0.778,Tanzania,tanzania,TZA,Tanzania,Sub-Saharan Africa,Lower middle income,3718.22273763021,1.5646666666666667
+139,Egypt,3.862,1.558,0.862,"Egypt, Arab Rep.",egyptarabrep,EGY,"Egypt, Arab Rep.","Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,16918.229279191466,6.783666666666667
+140,DR Congo,3.761,0.857,0.792,"Congo, Dem. Rep.",congodemrep,COD,"Congo, Dem. Rep.",Sub-Saharan Africa,Low income,1600.2869347198932,4.441333333333334
+141,Lebanon,3.723,1.428,1.05,Lebanon,lebanon,LBN,Lebanon,"Middle East, North Africa, Afghanistan & Pakistan",Lower middle income,10212.972139523294,10.985
+142,Yemen,3.532,0.692,1.292,"Yemen, Rep.",yemenrep,YEM,"Yemen, Rep.","Middle East, North Africa, Afghanistan & Pakistan",Low income,NA,17.078666666666667
+143,Botswana,3.464,1.582,0.989,Botswana,botswana,BWA,Botswana,Sub-Saharan Africa,Upper middle income,18242.4329889414,23.889333333333333
+144,Zimbabwe,3.346,1.213,0.782,Zimbabwe,zimbabwe,ZWE,Zimbabwe,Sub-Saharan Africa,Lower middle income,5325.110405304226,9.358666666666666
+145,Malawi,3.284,0.864,0.326,Malawi,malawi,MWI,Malawi,Sub-Saharan Africa,Low income,1638.5670544452,5.0440000000000005
+146,Sierra Leone,3.251,1.054,0.692,Sierra Leone,sierraleone,SLE,Sierra Leone,Sub-Saharan Africa,Low income,3103.3152664405866,3.115
+147,Afghanistan,1.446,0.921,0,Afghanistan,afghanistan,AFG,Afghanistan,"Middle East, North Africa, Afghanistan & Pakistan",Low income,1974.1324544418248,13.682
